@@ -18,6 +18,8 @@ import {
 import heroLaptopStone from '../assets/images/hero_laptop_stone_1796649174222.jpg';
 import { BriefReadyMark } from './BriefReadyMark';
 
+import type { WorkspaceSection } from './WorkspaceSidebar';
+
 export interface PortalOrigin {
   x: number;
   y: number;
@@ -34,7 +36,7 @@ interface LandingHeroProps {
   onEnterApp: (options?: {
     origin?: PortalOrigin | null;
     openBaseline?: boolean;
-    focusSection?: 'overview' | 'audit' | 'questions' | 'brief' | 'trace';
+    section?: WorkspaceSection;
     presetId?: string;
   }) => void;
 }
@@ -69,14 +71,14 @@ export function LandingHero({
   const handleEnterFromLaptop = () => {
     onEnterApp({
       origin: computePortalOrigin(laptopPortalRef.current),
-      focusSection: 'overview',
+      section: 'overview',
     });
   };
 
   const handleEnterFromMobile = () => {
     onEnterApp({
       origin: computePortalOrigin(mobileCardRef.current),
-      focusSection: 'overview',
+      section: 'overview',
     });
   };
 
@@ -104,55 +106,55 @@ export function LandingHero({
               onClick={handleEnterFromLaptop}
               className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Workspace
+              Overview
             </button>
             <button
               type="button"
               onClick={() =>
                 onEnterApp({
                   origin: computePortalOrigin(laptopPortalRef.current),
-                  focusSection: 'audit',
+                  section: 'workflow',
                 })
               }
               className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Audit Ledger
+              Core Workflow
             </button>
             <button
               type="button"
               onClick={() =>
                 onEnterApp({
                   origin: computePortalOrigin(laptopPortalRef.current),
-                  focusSection: 'questions',
+                  section: 'verification',
                 })
               }
               className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Questions
+              Verification
             </button>
             <button
               type="button"
               onClick={() =>
                 onEnterApp({
                   origin: computePortalOrigin(laptopPortalRef.current),
-                  focusSection: 'brief',
+                  section: 'intelligence',
                 })
               }
               className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Project Brief
+              Intelligence
             </button>
             <button
               type="button"
               onClick={() =>
                 onEnterApp({
                   origin: computePortalOrigin(laptopPortalRef.current),
-                  focusSection: 'trace',
+                  section: 'prioritisation',
                 })
               }
               className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Pipeline Trace
+              Prioritisation
             </button>
           </nav>
 
@@ -162,6 +164,7 @@ export function LandingHero({
               onClick={() =>
                 onEnterApp({
                   origin: computePortalOrigin(laptopPortalRef.current),
+                  section: 'intelligence',
                   openBaseline: true,
                 })
               }
@@ -266,6 +269,7 @@ export function LandingHero({
                   onClick={() =>
                     onEnterApp({
                       origin: computePortalOrigin(laptopPortalRef.current),
+                      section: 'intelligence',
                       openBaseline: true,
                     })
                   }

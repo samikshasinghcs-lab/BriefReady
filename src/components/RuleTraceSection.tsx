@@ -5,10 +5,15 @@ import type { BriefField, BriefFieldKey, PipelineResult } from '../engine/types'
 interface RuleTraceSectionProps {
   pipeline: PipelineResult;
   fields: Record<BriefFieldKey, BriefField>;
+  defaultExpanded?: boolean;
 }
 
-export function RuleTraceSection({ pipeline, fields }: RuleTraceSectionProps) {
-  const [expanded, setExpanded] = useState(false);
+export function RuleTraceSection({
+  pipeline,
+  fields,
+  defaultExpanded = false,
+}: RuleTraceSectionProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   const provenanceCounts = (Object.values(fields) as BriefField[]).reduce(
     (acc, f) => {
