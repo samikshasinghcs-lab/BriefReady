@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUpLeft,
   Check,
   Copy,
-  Crosshair,
   Eye,
   Lock,
   Pencil,
@@ -53,30 +53,30 @@ const FIELD_ORDER: BriefFieldKey[] = [
   'styleDirection',
 ];
 
-function getProvenanceStyle(provenance: Provenance): {
+function getProvenanceTone(provenance: Provenance): {
   label: string;
-  className: string;
+  textClass: string;
 } {
   switch (provenance) {
     case 'QUOTE_VERIFIED':
       return {
         label: 'QUOTE_VERIFIED',
-        className: 'text-emerald-800 bg-emerald-50 border-emerald-200',
+        textClass: 'text-[#84C49B]',
       };
     case 'CLIENT_REPLY':
       return {
         label: 'CLIENT_REPLY',
-        className: 'text-blue-800 bg-blue-50 border-blue-200',
+        textClass: 'text-[#D4CFC4]',
       };
     case 'USER_EDITED':
       return {
         label: 'USER_EDITED',
-        className: 'text-indigo-800 bg-indigo-50 border-indigo-200',
+        textClass: 'text-[#B5B9D6]',
       };
     case 'UNRESOLVED':
       return {
         label: 'UNRESOLVED',
-        className: 'text-slate-600 bg-slate-100 border-slate-200',
+        textClass: 'text-[#7D7A74]',
       };
   }
 }
@@ -139,38 +139,46 @@ export function EditableBriefPanel({
     <section
       id="brief"
       aria-label="Editable Project Brief and Deliverables Checklist"
-      className="bg-white border border-slate-200 rounded-lg"
+      className="space-y-5"
     >
-      {/* Header + Export Copy Bar */}
-      <div className="px-4 py-3 border-b border-slate-200 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Editable Project Brief &amp; Deliverables Checklist
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Unresolved fields default strictly to <span className="font-mono text-slate-700">To be confirmed</span>. Manual edits lock with <span className="font-mono text-slate-700">USER_EDITED</span> provenance.
+      {/* Editorial Section Header + Export Bar */}
+      <div className="space-y-4 pb-4 border-b border-[#26262C]">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-mono text-[11px] font-medium tracking-wider text-[#B9B4A9] tabular-nums">
+                05
+              </span>
+              <h2 className="font-editorial text-2xl font-normal tracking-tight text-[#EAE7E0]">
+                Project Brief &amp; Deliverables
+              </h2>
+            </div>
+            <p className="text-xs text-[#8F8C85]">
+              Unsettled slots remain strictly{' '}
+              <span className="font-mono text-[#EAE7E0]">To be confirmed</span>. Manual edits lock with{' '}
+              <span className="font-mono text-[#B5B9D6]">USER_EDITED</span> provenance.
             </p>
           </div>
-          <div className="text-xs text-slate-600 tabular-nums">
-            <span className="font-semibold text-slate-900">
+
+          <div className="text-xs text-[#A6A39C] tabular-nums">
+            <span className="font-mono font-semibold text-[#EAE7E0]">
               {completedCount}/{scopeChecklist.length}
             </span>{' '}
             deliverable pillars ready
           </div>
         </div>
 
-        {/* One-Click Copy Actions */}
+        {/* One-Click Export Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onCopy('brief', formatMarkdownBrief(fields))}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 hover:border-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EAE7E0] bg-[#16161A] border border-[#34343D] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedKey === 'brief' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-[#84C49B]" aria-hidden="true" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <Copy className="w-3.5 h-3.5 text-[#8F8C85]" aria-hidden="true" />
             )}
             {copiedKey === 'brief' ? 'Copied Brief' : 'Copy Markdown Brief'}
           </button>
@@ -180,12 +188,12 @@ export function EditableBriefPanel({
             onClick={() =>
               onCopy('checklist', formatDeliverablesChecklist(checklist))
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 hover:border-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EAE7E0] bg-[#16161A] border border-[#34343D] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedKey === 'checklist' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-[#84C49B]" aria-hidden="true" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <Copy className="w-3.5 h-3.5 text-[#8F8C85]" aria-hidden="true" />
             )}
             {copiedKey === 'checklist' ? 'Copied Checklist' : 'Copy Checklist'}
           </button>
@@ -195,12 +203,12 @@ export function EditableBriefPanel({
             onClick={() =>
               onCopy('questions', formatClientQuestions(questions))
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 hover:border-slate-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EAE7E0] bg-[#16161A] border border-[#34343D] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedKey === 'questions' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-[#84C49B]" aria-hidden="true" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <Copy className="w-3.5 h-3.5 text-[#8F8C85]" aria-hidden="true" />
             )}
             {copiedKey === 'questions' ? 'Copied Questions' : 'Copy Questions'}
           </button>
@@ -213,12 +221,12 @@ export function EditableBriefPanel({
                 formatFullPackage(rawInput, fields, checklist, questions)
               )
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0B0B0D] bg-[#B9B4A9] rounded hover:bg-[#CCC7BC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copiedKey === 'full' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+              <Check className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
+              <Copy className="w-3.5 h-3.5 text-[#2E2D29]" aria-hidden="true" />
             )}
             {copiedKey === 'full' ? 'Copied Full Package' : 'Copy Full Package'}
           </button>
@@ -228,7 +236,7 @@ export function EditableBriefPanel({
             onClick={() =>
               setPreviewTab((prev) => (prev === 'none' ? 'full' : 'none'))
             }
-            className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:text-blue-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="ml-auto inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#B9B4A9] hover:text-[#EAE7E0] underline underline-offset-4 decoration-[#45433E] hover:decoration-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
             {previewTab === 'none' ? 'Preview Export' : 'Hide Preview'}
@@ -240,23 +248,26 @@ export function EditableBriefPanel({
       {lockedNotice && (
         <div
           role="alert"
-          className="mx-4 mt-3 px-3.5 py-2.5 bg-amber-50 border border-amber-300 rounded-md flex flex-wrap items-start justify-between gap-2 text-xs text-amber-950"
+          className="px-4 py-3 bg-[#1F1A12] border border-[#3E321F] rounded-md flex flex-wrap items-start justify-between gap-3 text-xs text-[#E6C792]"
         >
-          <div className="flex items-start gap-2">
-            <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex items-start gap-2.5">
+            <Lock className="w-4 h-4 text-[#DFB575] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="font-semibold">
+              <p className="font-semibold text-[#F2D5A5]">
                 Provenance Lock Preserved — "{lockedNotice.fieldLabel}" was not overwritten
               </p>
-              <p className="mt-0.5 text-amber-900">
-                Attempted client reply <span className="font-mono">"{lockedNotice.attemptedReply}"</span> was blocked because this field is locked as <span className="font-mono">USER_EDITED</span>. Unlock the field or edit manually to adopt it.
+              <p className="mt-1 leading-relaxed">
+                Attempted client reply{' '}
+                <span className="font-mono text-[#EAE7E0]">"{lockedNotice.attemptedReply}"</span>{' '}
+                was blocked because this field is locked as{' '}
+                <span className="font-mono text-[#B5B9D6]">USER_EDITED</span>. Unlock the field or edit manually to adopt it.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onDismissLockedNotice}
-            className="text-amber-800 hover:text-amber-950 font-medium underline underline-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#DFB575] hover:text-[#EAE7E0] font-medium underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Dismiss
           </button>
@@ -265,84 +276,88 @@ export function EditableBriefPanel({
 
       {/* Collapsible Markdown Export Preview */}
       {previewTab !== 'none' && (
-        <div className="mx-4 mt-3 border border-slate-200 rounded-md bg-slate-50">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200">
-            <div className="flex items-center gap-1">
+        <div className="border border-[#2A2A32] rounded-md bg-[#0C0C0F] text-[#EAE7E0] overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-2.5 bg-[#141418] border-b border-[#26262C]">
+            <div className="flex items-center gap-5">
               {(['full', 'brief', 'checklist', 'questions'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setPreviewTab(t)}
-                  className={`px-2 py-1 text-xs font-medium rounded capitalize cursor-pointer ${
+                  className={`pb-2.5 -mb-px text-xs font-medium capitalize border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     previewTab === t
-                      ? 'bg-white text-slate-900 border border-slate-200'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'border-[#B9B4A9] text-[#EAE7E0]'
+                      : 'border-transparent text-[#8F8C85] hover:text-[#EAE7E0]'
                   }`}
                 >
                   {t}
                 </button>
               ))}
             </div>
-            <span className="text-[11px] text-slate-500">
-              Plain-text Markdown output (safe text rendering)
+            <span className="text-[11px] font-mono text-[#7D7A74] pb-2">
+              Plain-text Markdown output
             </span>
           </div>
-          <pre className="p-3 text-xs font-mono text-slate-800 overflow-x-auto max-h-64 whitespace-pre-wrap break-words">
+          <pre className="p-4 text-xs font-mono text-[#D6D2C9] overflow-x-auto max-h-64 whitespace-pre-wrap break-words leading-relaxed">
             {previewContent}
           </pre>
         </div>
       )}
 
-      {/* Editable Brief Fields */}
-      <div className="divide-y divide-slate-200 mt-1">
+      {/* Specification Ledger */}
+      <dl className="divide-y divide-[#202026] border-b border-[#26262C]">
         {FIELD_ORDER.map((key) => {
           const field = fields[key];
           const isEditing = editingKey === key;
-          const provStyle = getProvenanceStyle(field.provenance);
+          const prov = getProvenanceTone(field.provenance);
           const isUnresolved = field.value === field.defaultPlaceholder;
 
           return (
             <div
               key={field.key}
-              className="px-4 py-3 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-start hover:bg-slate-50/60 transition-colors"
+              className="py-4 px-3.5 -mx-3.5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-start hover:bg-[#18181D] transition-colors rounded-md"
             >
-              {/* Field Label & Provenance */}
-              <div className="md:col-span-4 space-y-1">
+              {/* Field Label, Provenance, Coordinate Anchor */}
+              <dt className="md:col-span-4 space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-slate-900">
+                  <span className="text-xs font-semibold tracking-tight text-[#EAE7E0]">
                     {field.label}
                   </span>
                   {field.locked && (
                     <Lock
-                      className="w-3 h-3 text-indigo-700 shrink-0"
+                      className="w-3 h-3 text-[#B5B9D6] shrink-0"
                       aria-label="Locked by manual user edit"
                     />
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`inline-block font-mono text-[10px] font-medium px-1.5 py-0.5 rounded-[3px] border ${provStyle.className}`}
-                  >
-                    {provStyle.label}
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                  <span className={`font-mono font-medium tracking-tight ${prov.textClass}`}>
+                    {prov.label}
                   </span>
                   {field.sourceSpan && (
-                    <button
-                      type="button"
-                      onClick={() => onJumpToFieldSpan(field)}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-blue-700 hover:text-blue-900 tabular-nums cursor-pointer"
-                      title="Highlight verbatim quote in source viewer"
-                    >
-                      <Crosshair className="w-3 h-3" aria-hidden="true" />
-                      [{field.sourceSpan[0]}, {field.sourceSpan[1]})
-                    </button>
+                    <>
+                      <span className="text-[#3A3A44]" aria-hidden="true">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onJumpToFieldSpan(field)}
+                        className="inline-flex items-center gap-0.5 font-mono text-[#B9B4A9] hover:text-[#EAE7E0] underline underline-offset-4 decoration-[#45433E] hover:decoration-[#B9B4A9] transition-colors cursor-pointer"
+                        title="Highlight verbatim quote in manuscript viewer"
+                      >
+                        <ArrowUpLeft className="w-3 h-3" aria-hidden="true" />
+                        [{field.sourceSpan[0]}, {field.sourceSpan[1]})
+                      </button>
+                    </>
                   )}
                 </div>
-              </div>
+              </dt>
 
               {/* Field Value or Inline Editor */}
-              <div className="md:col-span-8">
+              <dd className="md:col-span-8">
                 {isEditing ? (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <textarea
                       rows={2}
                       value={editDraft}
@@ -356,46 +371,46 @@ export function EditableBriefPanel({
                       }}
                       autoFocus
                       placeholder={`Enter confirmed ${field.label.toLowerCase()}...`}
-                      className="w-full text-sm px-2.5 py-1.5 bg-white border border-blue-500 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full text-sm px-3 py-2 bg-[#0C0C0F] border border-[#B9B4A9] rounded text-[#EAE7E0] placeholder:text-[#66645F] focus:outline-none"
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => commitEdit(field.key)}
-                        className="px-3 py-1 text-xs font-medium text-white bg-blue-700 rounded hover:bg-blue-800 transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 text-xs font-semibold text-[#0B0B0D] bg-[#B9B4A9] rounded hover:bg-[#CCC7BC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Save &amp; Lock Edit
                       </button>
                       <button
                         type="button"
                         onClick={cancelEdit}
-                        className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                        className="text-xs font-medium text-[#8F8C85] hover:text-[#EAE7E0] cursor-pointer"
                       >
                         Cancel
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 space-y-1">
                       <p
-                        className={`text-sm break-words ${
+                        className={`text-[14px] leading-snug break-words ${
                           isUnresolved
-                            ? 'text-slate-500 italic'
-                            : 'text-slate-900 font-medium'
+                            ? 'text-[#75726C] italic font-normal'
+                            : 'text-[#EAE7E0] font-medium'
                         }`}
                       >
                         {field.value}
                       </p>
 
                       {field.previousValue && field.provenance === 'CLIENT_REPLY' && (
-                        <p className="text-[11px] text-blue-700">
+                        <p className="text-[11.5px] text-[#B9B4A9]">
                           Updated from reply (previously: "{field.previousValue}")
                         </p>
                       )}
 
                       {field.conflictWarning && (
-                        <p className="text-xs text-red-700 flex items-start gap-1.5">
+                        <p className="text-xs text-[#E08585] flex items-start gap-1.5 pt-0.5">
                           <AlertTriangle
                             className="w-3.5 h-3.5 shrink-0 mt-0.5"
                             aria-hidden="true"
@@ -405,11 +420,11 @@ export function EditableBriefPanel({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-3 shrink-0 pt-0.5">
                       <button
                         type="button"
                         onClick={() => startEditing(field)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded transition-colors whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#8F8C85] hover:text-[#EAE7E0] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Pencil className="w-3 h-3" aria-hidden="true" />
                         Edit
@@ -419,7 +434,7 @@ export function EditableBriefPanel({
                           type="button"
                           onClick={() => onUnlockField(field.key)}
                           title="Unlock manual edit and restore audited value"
-                          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 rounded transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#B5B9D6] hover:text-[#EAE7E0] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" aria-hidden="true" />
                           Unlock
@@ -428,37 +443,43 @@ export function EditableBriefPanel({
                     </div>
                   </div>
                 )}
-              </div>
+              </dd>
             </div>
           );
         })}
-      </div>
+      </dl>
 
-      {/* Live Deliverables & Readiness Checklist */}
-      <div className="border-t border-slate-200 px-4 py-4 bg-slate-50/50 rounded-b-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 className="text-xs font-semibold text-slate-900">
+      {/* Kickoff Deliverables & Readiness Checklist */}
+      <div className="pt-2 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-editorial text-lg font-normal text-[#EAE7E0]">
             Kickoff Deliverables &amp; Readiness Checklist
           </h3>
-          <span className="text-xs text-slate-500 tabular-nums">
+          <span className="text-xs text-[#8F8C85] tabular-nums">
             {completedCount} of {scopeChecklist.length} core items verified
           </span>
         </div>
 
-        <ul className="space-y-1.5">
+        <ul className="divide-y divide-[#202026] border-t border-b border-[#26262C]">
           {scopeChecklist.map((item) => (
             <li
               key={item.id}
-              className="flex items-start justify-between gap-3 py-1.5 px-2.5 bg-white border border-slate-200 rounded-md"
+              className="flex items-start justify-between gap-4 py-2.5 px-2.5 -mx-2.5 hover:bg-[#18181D] transition-colors rounded"
             >
-              <label className="flex items-start gap-2.5 text-xs text-slate-800 cursor-pointer flex-1 min-w-0">
+              <label className="flex items-start gap-3 text-xs text-[#EAE7E0] cursor-pointer flex-1 min-w-0">
                 <input
                   type="checkbox"
                   checked={item.checked}
                   onChange={() => onToggleChecklistItem(item.id)}
-                  className="mt-0.5 rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+                  className="mt-0.5 accent-[#B9B4A9] border-[#3A3A44] rounded cursor-pointer"
                 />
-                <span className={item.checked ? 'text-slate-900 font-medium' : 'text-slate-600'}>
+                <span
+                  className={
+                    item.checked
+                      ? 'text-[#EAE7E0] font-medium'
+                      : 'text-[#A6A39C]'
+                  }
+                >
                   {item.label}
                 </span>
               </label>
@@ -467,10 +488,10 @@ export function EditableBriefPanel({
                 <span
                   className={
                     item.status === 'READY'
-                      ? 'text-emerald-700 font-medium'
+                      ? 'text-[#84C49B] font-semibold'
                       : item.status === 'CONFLICT'
-                      ? 'text-red-700 font-semibold'
-                      : 'text-amber-700 font-medium'
+                      ? 'text-[#E08585] font-semibold'
+                      : 'text-[#DFB575] font-medium'
                   }
                 >
                   {item.status === 'READY'
@@ -479,28 +500,28 @@ export function EditableBriefPanel({
                     ? 'Conflict'
                     : 'Pending'}
                 </span>
-                <span className="text-slate-300" aria-hidden="true">
+                <span className="text-[#3A3A44]" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-mono text-slate-500">{item.provenance}</span>
+                <span className="font-mono text-[#7D7A74]">{item.provenance}</span>
               </div>
             </li>
           ))}
         </ul>
 
         {excludedChecklist.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-slate-200">
-            <p className="text-xs font-semibold text-slate-700 mb-1.5">
+          <div className="pt-2 space-y-2">
+            <h4 className="text-xs font-semibold text-[#A6A39C]">
               Confirmed Out-of-Scope Guardrails
-            </p>
-            <ul className="space-y-1">
+            </h4>
+            <ul className="divide-y divide-[#202026] border-t border-b border-[#26262C]">
               {excludedChecklist.map((ex) => (
                 <li
                   key={ex.id}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-md text-slate-700"
+                  className="flex items-center justify-between gap-3 py-2 text-xs text-[#A6A39C]"
                 >
                   <span>{ex.label}</span>
-                  <span className="font-mono text-[11px] text-slate-500 shrink-0">
+                  <span className="font-mono text-[11px] text-[#7D7A74] shrink-0">
                     {ex.provenance}
                   </span>
                 </li>

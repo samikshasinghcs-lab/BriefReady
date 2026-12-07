@@ -1,5 +1,14 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Check, Copy, GitCompareArrows, Play, RotateCcw, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  GitCompareArrows,
+  Play,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { BENCHMARK_PRESETS } from './engine/presets';
 import {
   buildDeliverablesChecklist,
@@ -26,8 +35,21 @@ import { QuestionsPanel } from './components/QuestionsPanel';
 import { EditableBriefPanel } from './components/EditableBriefPanel';
 import { RuleTraceSection } from './components/RuleTraceSection';
 import { BaselineComparisonPanel } from './components/BaselineComparisonPanel';
+import { BriefReadyMark } from './components/BriefReadyMark';
+import { LandingHero, type PortalOrigin } from './components/LandingHero';
+import { AppDashboardOverview } from './components/AppDashboardOverview';
 
 const INITIAL_PRESET = BENCHMARK_PRESETS[1]; // C2: Chat Noise + Exclusion
+
+type LedgerFocus = 'all' | 'audit' | 'questions' | 'brief';
+type ViewMode = 'landing' | 'app';
+
+const DEFAULT_PORTAL_ORIGIN: PortalOrigin = {
+  x: 160,
+  y: -24,
+  scaleX: 0.42,
+  scaleY: 0.42,
+};
 
 async function copyTextSafely(text: string): Promise<boolean> {
   try {
@@ -55,10 +77,15 @@ async function copyTextSafely(text: string): Promise<boolean> {
 }
 
 export default function App() {
+  const prefersReducedMotion = useReducedMotion();
+  const [viewMode, setViewMode] = useState<ViewMode>('landing');
+  const [portalOrigin, setPortalOrigin] = useState<PortalOrigin>(DEFAULT_PORTAL_ORIGIN);
+
   const [activePresetId, setActivePresetId] = useState<string | null>(INITIAL_PRESET.id);
   const [rawInput, setRawInput] = useState<string>(INITIAL_PRESET.rawMessage);
+  const [ledgerFocus, setLedgerFocus] = useState<LedgerFocus>('all');
 
-  // Initial deterministic audit run
+  // Initial deterministic audit run (C2 by default -> 1/6 Core Pillars, 6 Pending Qs, 0 Conflicts)
   const initialPipeline = useMemo(
     () => runEpistemicPipeline(INITIAL_PRESET.rawMessage, null),
     []
@@ -92,6 +119,8 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showBaselineComparison, setShowBaselineComparison] = useState<boolean>(false);
   const sourceViewerRef = useRef<HTMLDivElement | null>(null);
+  const workbenchRef = useRef<HTMLDivElement | null>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const triggerCopyFeedback = useCallback((key: string, text: string) => {
     void copyTextSafely(text).then((ok) => {
@@ -131,13 +160,71 @@ export default function App() {
   );
 
   // Switch to a benchmark preset (starts a clean review session for that message)
-  const handleSelectPreset = (presetId: string) => {
-    const preset = BENCHMARK_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
-    setActivePresetId(preset.id);
-    setRawInput(preset.rawMessage);
-    executeAudit(preset.rawMessage, null);
-  };
+  const handleSelectPreset = useCallback(
+    (presetId: string) => {
+      const preset = BENCHMARK_PRESETS.find((p) => p.id === presetId);
+      if (!preset) return;
+      setActivePresetId(preset.id);
+      setRawInput(preset.rawMessage);
+      executeAudit(preset.rawMessage, null);
+    },
+    [executeAudit]
+  );
+
+  // Enter full-screen BriefReady application from Landing Hero laptop portal
+  const handleEnterApp = useCallback(
+    (options?: {
+      origin?: PortalOrigin | null;
+      openBaseline?: boolean;
+      focusSection?: 'overview' | 'audit' | 'questions' | 'brief' | 'trace';
+      presetId?: string;
+    }) => {
+      if (options?.origin) {
+        setPortalOrigin(options.origin);
+      } else {
+        setPortalOrigin(DEFAULT_PORTAL_ORIGIN);
+      }
+      if (options?.presetId) {
+        handleSelectPreset(options.presetId);
+      }
+      if (options?.openBaseline) {
+        setShowBaselineComparison(true);
+      }
+      if (
+        options?.focusSection === 'audit' ||
+        options?.focusSection === 'questions' ||
+        options?.focusSection === 'brief'
+      ) {
+        setLedgerFocus('all');
+      }
+
+      setViewMode('app');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+      if (options?.openBaseline) {
+        window.setTimeout(() => {
+          document
+            .getElementById('baseline-comparison')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 460);
+      } else if (options?.focusSection && options.focusSection !== 'overview') {
+        const targetId =
+          options.focusSection === 'trace' ? 'rule-trace' : options.focusSection;
+        window.setTimeout(() => {
+          document
+            .getElementById(targetId)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 460);
+      }
+    },
+    [handleSelectPreset]
+  );
+
+  // Reverse transition: Dashboard -> Landing Hero
+  const handleReturnToLanding = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    setViewMode('landing');
+  }, []);
 
   // Live input edit: re-runs audit deterministically while preserving USER_EDITED locks
   const handleRawInputChange = (value: string) => {
@@ -147,7 +234,6 @@ export default function App() {
     executeAudit(value, fields);
   };
 
-  // Explicit "Re-run Audit" button (also demonstrates USER_EDITED lock preservation)
   const handleManualReAudit = () => {
     executeAudit(rawInput, fields);
   };
@@ -163,6 +249,22 @@ export default function App() {
       behavior: 'smooth',
       block: 'nearest',
     });
+  };
+
+  const handleSelectPresetAndInspect = (presetId: string) => {
+    handleSelectPreset(presetId);
+    window.setTimeout(() => {
+      workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleJumpToSection = (section: 'audit' | 'questions' | 'brief') => {
+    setLedgerFocus('all');
+    window.setTimeout(() => {
+      document
+        .getElementById(section)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 40);
   };
 
   const handleSelectFinding = (finding: AuditFinding) => {
@@ -323,373 +425,539 @@ export default function App() {
   };
 
   const activePreset = BENCHMARK_PRESETS.find((p) => p.id === activePresetId);
+  const activeCaseCode = activePreset ? activePreset.code : 'Custom';
 
   const lockedCount = (Object.values(fields) as BriefField[]).filter(
     (f) => f.locked
   ).length;
   const openQuestionsCount = questions.filter((q) => !q.resolved).length;
 
+  const focusTabs: Array<{ key: LedgerFocus; label: string; count?: number }> = [
+    { key: 'all', label: 'Full Ledger' },
+    { key: 'audit', label: 'Audit Findings', count: pipeline.findings.length },
+    { key: 'questions', label: 'Clarifying Questions', count: openQuestionsCount },
+    { key: 'brief', label: 'Project Brief' },
+  ];
+
+  const showAudit = ledgerFocus === 'all' || ledgerFocus === 'audit';
+  const showQuestions = ledgerFocus === 'all' || ledgerFocus === 'questions';
+  const showBrief = ledgerFocus === 'all' || ledgerFocus === 'brief';
+
+  const portalEase = [0.22, 1, 0.36, 1] as const;
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Top Bar: Exact 3-zone contract (Wordmark — 4 single-line links — 1 primary CTA) */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
-          <a
-            href="#source"
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-          >
-            BriefReady
-          </a>
-
-          <nav
-            aria-label="Workspace sections"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
-          >
-            <a
-              href="#source"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              Source &amp; Audit
-            </a>
-            <a
-              href="#questions"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              Questions
-            </a>
-            <a
-              href="#brief"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              Brief &amp; Export
-            </a>
-            <a
-              href="#rule-trace"
-              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
-            >
-              Rule Trace
-            </a>
-          </nav>
-
-          <button
-            type="button"
-            onClick={() =>
-              triggerCopyFeedback(
-                'header-full',
-                formatFullPackage(rawInput, fields, checklist, questions)
-              )
+    <div className="min-h-screen bg-[#0A0A0B] text-[#EAE7E0] overflow-x-clip">
+      <AnimatePresence mode="wait">
+        {viewMode === 'landing' ? (
+          <motion.div
+            key="landing-view"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 1.04 }
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-md hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            animate={{ opacity: 1, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 1.08, filter: 'blur(4px)' }
+            }
+            transition={{
+              duration: prefersReducedMotion ? 0.15 : 0.45,
+              ease: portalEase,
+            }}
           >
-            {copiedKey === 'header-full' ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-            ) : (
-              <Copy className="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
-            )}
-            {copiedKey === 'header-full' ? 'Copied Package' : 'Copy Full Package'}
-          </button>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
-        {/* Sub-header & Benchmark Preset Strip */}
-        <section
-          aria-label="Epistemic overview and benchmark presets"
-          className="space-y-3"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-            <div className="space-y-1 max-w-3xl">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 text-balance">
-                Epistemic Project Brief Review
-              </h1>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Separates verbatim client facts, exclusions, ambiguities, and timeline contradictions without inventing unstated scope. Every unsettled field stays strictly{' '}
-                <span className="font-mono text-xs text-slate-800">To be confirmed</span>.
-              </p>
-            </div>
-
-            {/* Quiet unboxed summary strip (Zero-Pill discipline, tabular numerals) */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums border-t lg:border-t-0 border-slate-200 pt-2 lg:pt-0">
-              <span>
-                Core pillars:{' '}
-                <strong className="text-slate-900 font-semibold">
-                  {pipeline.trace.corePillarsSatisfied}/{pipeline.trace.totalCorePillars}
-                </strong>
-              </span>
-              <span className="text-slate-300" aria-hidden="true">
-                ·
-              </span>
-              <span>
-                Confirmed:{' '}
-                <strong className="text-emerald-700 font-semibold">
-                  {pipeline.trace.confirmedCount}
-                </strong>
-              </span>
-              <span className="text-slate-300" aria-hidden="true">
-                ·
-              </span>
-              <span>
-                Conflicts:{' '}
-                <strong
-                  className={
-                    pipeline.trace.conflictCount > 0
-                      ? 'text-red-700 font-semibold'
-                      : 'text-slate-700 font-semibold'
-                  }
-                >
-                  {pipeline.trace.conflictCount}
-                </strong>
-              </span>
-              <span className="text-slate-300" aria-hidden="true">
-                ·
-              </span>
-              <span>
-                Unclear:{' '}
-                <strong className="text-amber-700 font-semibold">
-                  {pipeline.trace.unclearCount}
-                </strong>
-              </span>
-              <span className="text-slate-300" aria-hidden="true">
-                ·
-              </span>
-              <span>
-                Open questions:{' '}
-                <strong className="text-slate-900 font-semibold">
-                  {openQuestionsCount}
-                </strong>
-              </span>
-              {lockedCount > 0 && (
-                <>
-                  <span className="text-slate-300" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>
-                    Locked edits:{' '}
-                    <strong className="text-indigo-700 font-semibold">
-                      {lockedCount}
-                    </strong>
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* One-Click Benchmark Presets (C1–C7) */}
-          <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-800">
-                Benchmark Presets (One-Click Audit)
-              </span>
-              {activePreset && (
-                <span className="text-xs text-slate-500">
-                  {activePreset.code}: {activePreset.expectedHighlight}
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {BENCHMARK_PRESETS.map((preset) => {
-                  const isActive = activePresetId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => handleSelectPreset(preset.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        isActive
-                          ? 'bg-blue-700 text-white border-blue-700'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-white'
-                      }`}
-                    >
-                      <span className="font-mono font-semibold mr-1.5">
-                        {preset.code}
-                      </span>
-                      <span>{preset.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                aria-expanded={showBaselineComparison}
-                onClick={() => setShowBaselineComparison((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  showBaselineComparison
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-800 border-slate-300 hover:border-slate-500 hover:bg-slate-50'
-                }`}
-              >
-                <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {showBaselineComparison
-                    ? 'Hide Baseline Comparison'
-                    : 'Compare Silent-Guess Baseline'}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {showBaselineComparison && (
-            <BaselineComparisonPanel
-              activePresetId={activePresetId}
-              fields={fields}
-              pipeline={pipeline}
-              onSelectPreset={handleSelectPreset}
-              onClose={() => setShowBaselineComparison(false)}
+            <LandingHero
+              corePillarsSatisfied={pipeline.trace.corePillarsSatisfied}
+              totalCorePillars={pipeline.trace.totalCorePillars}
+              openQuestionsCount={openQuestionsCount}
+              conflictCount={pipeline.trace.conflictCount}
+              activeCaseCode={activeCaseCode}
+              onEnterApp={handleEnterApp}
             />
-          )}
-        </section>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="app-view"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    x: portalOrigin.x,
+                    y: portalOrigin.y,
+                    scale: Math.max(0.32, portalOrigin.scaleX),
+                    borderRadius: '18px',
+                  }
+            }
+            animate={{
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              borderRadius: '0px',
+            }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    x: portalOrigin.x,
+                    y: portalOrigin.y,
+                    scale: Math.max(0.32, portalOrigin.scaleX),
+                    borderRadius: '18px',
+                  }
+            }
+            transition={{
+              duration: prefersReducedMotion ? 0.15 : 0.58,
+              ease: portalEase,
+            }}
+            className="min-h-screen flex flex-col bg-[#0A0A0B] text-[#EAE7E0] origin-center"
+          >
+            {/* Application Top Bar with Bidirectional Back & Logo Return to Landing */}
+            <header className="sticky top-0 z-30 bg-[#0A0A0B]/95 backdrop-blur-md border-b border-[#1E1E24]">
+              <div className="max-w-[1360px] mx-auto px-5 sm:px-8 h-15 flex items-center justify-between gap-6">
+                <div className="flex items-center gap-3.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleReturnToLanding}
+                    title="Return to BriefReady landing page"
+                    className="inline-flex items-center gap-2 text-[#EAE7E0] hover:opacity-85 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <BriefReadyMark className="w-5 h-5 shrink-0" />
+                    <span className="text-[16.5px] font-semibold tracking-tight">
+                      BriefReady
+                    </span>
+                  </button>
 
-        {/* Primary 2-Column Workbench */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          {/* LEFT COLUMN: Raw Input + Source Span Viewer + Audit Findings */}
-          <div id="source" className="xl:col-span-5 space-y-5">
-            {/* Raw Client Message Input */}
-            <section
-              aria-label="Raw Client Message Input"
-              className="bg-white border border-slate-200 rounded-lg"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200">
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    Raw Client Message
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Paste informal client messages from chat, direct messages, or email. Processed 100% locally in your browser.
-                  </p>
+                  <span className="text-[#2C2C35]" aria-hidden="true">
+                    /
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={handleReturnToLanding}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#A6A39C] bg-[#141418] border border-[#282830] rounded-md hover:border-[#B9B4A9] hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Home</span>
+                  </button>
+                </div>
+
+                <nav
+                  aria-label="Application sections"
+                  className="hidden lg:flex items-center gap-7 text-xs font-medium text-[#A6A39C]"
+                >
+                  <a
+                    href="#app-dashboard"
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Dashboard
+                  </a>
+                  <a
+                    href="#workbench"
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Workbench
+                  </a>
+                  <a
+                    href="#audit"
+                    onClick={() => {
+                      if (ledgerFocus !== 'all' && ledgerFocus !== 'audit') {
+                        setLedgerFocus('all');
+                      }
+                    }}
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Audit
+                  </a>
+                  <a
+                    href="#questions"
+                    onClick={() => {
+                      if (ledgerFocus !== 'all' && ledgerFocus !== 'questions') {
+                        setLedgerFocus('all');
+                      }
+                    }}
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Questions
+                  </a>
+                  <a
+                    href="#brief"
+                    onClick={() => {
+                      if (ledgerFocus !== 'all' && ledgerFocus !== 'brief') {
+                        setLedgerFocus('all');
+                      }
+                    }}
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Brief
+                  </a>
+                  <a
+                    href="#rule-trace"
+                    className="hover:text-[#EAE7E0] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Trace
+                  </a>
+                </nav>
+
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-expanded={showBaselineComparison}
+                    onClick={() => setShowBaselineComparison((prev) => !prev)}
+                    className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      showBaselineComparison
+                        ? 'bg-[#222228] text-[#EAE7E0] border-[#B9B4A9]'
+                        : 'bg-transparent text-[#D6D2C9] border-[#303038] hover:border-[#B9B4A9]'
+                    }`}
+                  >
+                    <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{showBaselineComparison ? 'Hide Baseline' : 'Compare'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerCopyFeedback(
+                        'header-full',
+                        formatFullPackage(rawInput, fields, checklist, questions)
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0B0B0D] bg-[#B9B4A9] rounded-md hover:bg-[#CCC7BC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'header-full' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Copy Package</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
+            </header>
 
-              <div className="p-4 space-y-3">
-                <textarea
-                  value={rawInput}
-                  onChange={(e) => handleRawInputChange(e.target.value)}
-                  rows={4}
-                  placeholder="Paste informal client message here (e.g., [10:14] Client: Need a 4-page portfolio site, no blog needed, launch asap)..."
-                  aria-label="Raw client message"
-                  className="w-full font-mono text-[13px] leading-relaxed p-3 bg-slate-50 border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 resize-y"
+            {/* Full-Screen Immersive Application Body */}
+            <main className="flex-1 max-w-[1360px] w-full mx-auto px-5 sm:px-8 py-8 space-y-8">
+              {/* Target Reference 2 Dashboard Overview */}
+              <div id="app-dashboard">
+                <AppDashboardOverview
+                  activePresetId={activePresetId}
+                  activeCaseCode={activeCaseCode}
+                  corePillarsSatisfied={pipeline.trace.corePillarsSatisfied}
+                  totalCorePillars={pipeline.trace.totalCorePillars}
+                  openQuestionsCount={openQuestionsCount}
+                  conflictCount={pipeline.trace.conflictCount}
+                  lockedCount={lockedCount}
+                  onSelectPresetAndInspect={handleSelectPresetAndInspect}
+                  onJumpToSection={handleJumpToSection}
                 />
+              </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+              {/* Conditional Silent-Guess Baseline Comparison Sheet */}
+              {showBaselineComparison && (
+                <BaselineComparisonPanel
+                  activePresetId={activePresetId}
+                  fields={fields}
+                  pipeline={pipeline}
+                  onSelectPreset={handleSelectPreset}
+                  onClose={() => setShowBaselineComparison(false)}
+                />
+              )}
+
+              {/* Live Deterministic Auditing Workbench */}
+              <div id="workbench" ref={workbenchRef} className="space-y-6">
+                {/* Benchmark Case Selector Strip (C1–C7) */}
+                <section
+                  aria-label="Benchmark preset cases"
+                  className="bg-[#131316] border border-[#26262C] rounded-xl px-5 py-4 space-y-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] font-semibold text-[#EAE7E0]">
+                        Benchmark Cases (C1–C7)
+                      </span>
+                      {activePreset && (
+                        <>
+                          <span className="text-[#3A3A44]" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="text-[#9A9893]">
+                            <span className="font-mono font-semibold text-[#B9B4A9]">
+                              {activePreset.code}
+                            </span>{' '}
+                            {activePreset.expectedHighlight}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
                     <button
                       type="button"
-                      onClick={handleManualReAudit}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      aria-expanded={showBaselineComparison}
+                      onClick={() => setShowBaselineComparison((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        showBaselineComparison
+                          ? 'bg-[#B9B4A9] text-[#0B0B0D] border-[#B9B4A9] font-semibold'
+                          : 'bg-[#18181D] text-[#EAE7E0] border-[#34343D] hover:border-[#B9B4A9]'
+                      }`}
                     >
-                      <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      Re-run Audit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => executeAudit(rawInput, null)}
-                      title="Re-audit and reset all brief fields including locked manual edits"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      Reset Locks
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleClearAll}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-red-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Clear
+                      <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {showBaselineComparison
+                          ? 'Hide Baseline Comparison'
+                          : 'Compare Silent-Guess Baseline'}
+                      </span>
                     </button>
                   </div>
 
-                  <span className="text-xs text-slate-500 tabular-nums">
-                    {rawInput.length} chars · 0 network requests
+                  <div
+                    role="tablist"
+                    aria-label="Benchmark preset messages"
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    {BENCHMARK_PRESETS.map((preset) => {
+                      const isActive = activePresetId === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          onClick={() => handleSelectPreset(preset.id)}
+                          className={`px-3 py-1.5 text-xs rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            isActive
+                              ? 'bg-[#B9B4A9] text-[#0B0B0D] border-[#B9B4A9] font-semibold'
+                              : 'bg-[#18181D] text-[#A6A39C] border-[#282830] hover:border-[#4A4A54] hover:text-[#EAE7E0] font-medium'
+                          }`}
+                        >
+                          <span
+                            className={`font-mono mr-1.5 ${
+                              isActive ? 'text-[#2B2925]' : 'text-[#B9B4A9]'
+                            }`}
+                          >
+                            {preset.code}
+                          </span>
+                          <span>{preset.shortLabel}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Unified 2-Column Pinned Obsidian Drafting Workbench */}
+                <div className="bg-[#131316] border border-[#26262C] rounded-xl grid grid-cols-1 lg:grid-cols-12 items-start overflow-clip console-shadow">
+                  {/* LEFT PINNED FOLIO: 01 Client Message + 02 Verbatim Manuscript */}
+                  <aside
+                    id="source"
+                    aria-label="Client message and verbatim manuscript"
+                    className="lg:col-span-5 lg:border-r border-b lg:border-b-0 border-[#26262C] bg-[#101013] p-6 lg:p-7 lg:sticky lg:top-16 lg:self-start"
+                  >
+                    {/* 01. Client Message */}
+                    <section
+                      aria-label="Raw Client Message Input"
+                      className="pb-6 border-b border-[#24242A] space-y-3.5"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="font-mono text-[11px] font-medium tracking-wider text-[#B9B4A9] tabular-nums">
+                            01
+                          </span>
+                          <h2 className="font-editorial text-xl font-normal tracking-tight text-[#EAE7E0]">
+                            Client Message
+                          </h2>
+                        </div>
+                        <span className="text-[11px] font-mono text-[#7D7A74] tabular-nums">
+                          {rawInput.length} chars · 0 network
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-[#8F8C85] leading-relaxed">
+                        Paste informal project notes from chat, direct messages, or email. Audited deterministically in your browser.
+                      </p>
+
+                      <textarea
+                        ref={messageInputRef}
+                        value={rawInput}
+                        onChange={(e) => handleRawInputChange(e.target.value)}
+                        rows={4}
+                        placeholder="Paste informal client message here (e.g., [10:14] Client: Simple 4-page portfolio site, no blog needed, launch asap)..."
+                        aria-label="Raw client message"
+                        className="w-full font-mono text-[13px] leading-relaxed p-3.5 bg-[#0A0A0D] border border-[#2C2C34] rounded-md text-[#EAE7E0] placeholder:text-[#66645F] focus:border-[#B9B4A9] focus:outline-none resize-y"
+                      />
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleManualReAudit}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0B0B0D] bg-[#B9B4A9] rounded hover:bg-[#CCC7BC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Play className="w-3 h-3" aria-hidden="true" />
+                          Re-run Audit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => executeAudit(rawInput, null)}
+                          title="Re-audit and reset all brief fields including locked manual edits"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EAE7E0] bg-[#16161B] border border-[#32323A] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                          Reset Locks
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleClearAll}
+                          className="ml-auto inline-flex items-center gap-1 py-1.5 text-xs font-medium text-[#8F8C85] hover:text-[#E08585] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          Clear
+                        </button>
+                      </div>
+                    </section>
+
+                    {/* 02. Untouched Verbatim Manuscript */}
+                    <div ref={sourceViewerRef}>
+                      <SourceSpanViewer
+                        rawInput={rawInput}
+                        offsetMap={pipeline.offsetMap}
+                        activeHighlight={activeHighlight}
+                        unclaimedSegments={pipeline.unclaimedSegments}
+                        onSelectUnclaimed={handleSelectUnclaimed}
+                        onPromoteUnclaimed={handlePromoteUnclaimed}
+                        onClearHighlight={() => {
+                          setActiveHighlight(null);
+                          setSelectedFindingId(null);
+                        }}
+                      />
+                    </div>
+                  </aside>
+
+                  {/* RIGHT REVIEW LEDGER: Focus Bar + 03 Audit + 04 Questions + 05 Brief */}
+                  <div className="lg:col-span-7 p-6 lg:p-8 space-y-10">
+                    {/* Editorial View Focus Strip */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#26262C]">
+                      <div
+                        role="tablist"
+                        aria-label="Review ledger view"
+                        className="flex flex-wrap items-center gap-x-6 gap-y-2"
+                      >
+                        {focusTabs.map((tab) => {
+                          const isActive = ledgerFocus === tab.key;
+                          return (
+                            <button
+                              key={tab.key}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              onClick={() => setLedgerFocus(tab.key)}
+                              className={`pb-3 -mb-px text-xs border-b-2 transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                                isActive
+                                  ? 'border-[#B9B4A9] text-[#EAE7E0] font-semibold'
+                                  : 'border-transparent text-[#8F8C85] hover:text-[#EAE7E0] font-medium'
+                              }`}
+                            >
+                              {tab.label}
+                              {typeof tab.count === 'number' && (
+                                <span className="font-mono text-[11px] text-[#75726C] ml-1.5">
+                                  {tab.count}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {lockedCount > 0 && (
+                        <span className="pb-2 text-[11px] font-mono text-[#B5B9D6] tabular-nums">
+                          {lockedCount} locked edit{lockedCount === 1 ? '' : 's'}
+                        </span>
+                      )}
+                    </div>
+
+                    {showAudit && (
+                      <AuditFindingsPanel
+                        findings={pipeline.findings}
+                        selectedFindingId={selectedFindingId}
+                        onSelectFinding={handleSelectFinding}
+                      />
+                    )}
+
+                    {showQuestions && (
+                      <QuestionsPanel
+                        questions={questions}
+                        fields={fields}
+                        onApplyReply={handleApplyReply}
+                        onJumpToQuestionSpan={handleJumpToQuestionSpan}
+                        onCopyQuestions={() =>
+                          triggerCopyFeedback('questions', formatClientQuestions(questions))
+                        }
+                        copiedKey={copiedKey}
+                      />
+                    )}
+
+                    {showBrief && (
+                      <EditableBriefPanel
+                        rawInput={rawInput}
+                        fields={fields}
+                        checklist={checklist}
+                        questions={questions}
+                        lockedNotice={lockedNotice}
+                        onDismissLockedNotice={() => setLockedNotice(null)}
+                        onEditField={handleEditField}
+                        onUnlockField={handleUnlockField}
+                        onToggleChecklistItem={handleToggleChecklistItem}
+                        onJumpToFieldSpan={handleJumpToFieldSpan}
+                        onCopy={(kind, text) => triggerCopyFeedback(kind, text)}
+                        copiedKey={copiedKey}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* Deterministic 5-Stage Pipeline Trace */}
+                <RuleTraceSection pipeline={pipeline} fields={fields} />
+              </div>
+            </main>
+
+            {/* Matte Obsidian Footer */}
+            <footer className="border-t border-[#1E1E24] bg-[#09090B] text-[#8F8C85] mt-8">
+              <div className="max-w-[1360px] mx-auto px-5 sm:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div className="inline-flex items-center gap-2">
+                  <BriefReadyMark className="w-4 h-4 shrink-0" />
+                  <span>
+                    <strong className="font-semibold text-[#EAE7E0] mr-1">
+                      BriefReady
+                    </strong>
+                    — Epistemic Project Brief Review (CodeCrafters India 2026 Round 2 · Samiksha Singh / Team Quantum Chaos)
                   </span>
                 </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span>
+                    100% browser-local deterministic engine · Zero APIs · Safe text-node rendering
+                  </span>
+                  <span className="text-[#34343D]" aria-hidden="true">
+                    ·
+                  </span>
+                  <a
+                    href="/BriefReady_Round2_Submission.pdf"
+                    download="BriefReady_Round2_Submission.pdf"
+                    className="font-medium text-[#B9B4A9] hover:text-[#EAE7E0] underline underline-offset-4 decoration-[#45433E] hover:decoration-[#B9B4A9] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Download Round 2 Submission PDF
+                  </a>
+                </div>
               </div>
-            </section>
-
-            {/* Untouched Source Span Viewer */}
-            <div ref={sourceViewerRef}>
-              <SourceSpanViewer
-                rawInput={rawInput}
-                offsetMap={pipeline.offsetMap}
-                activeHighlight={activeHighlight}
-                unclaimedSegments={pipeline.unclaimedSegments}
-                onSelectUnclaimed={handleSelectUnclaimed}
-                onPromoteUnclaimed={handlePromoteUnclaimed}
-                onClearHighlight={() => {
-                  setActiveHighlight(null);
-                  setSelectedFindingId(null);
-                }}
-              />
-            </div>
-
-            {/* Dual-Gate Audit Findings List */}
-            <AuditFindingsPanel
-              findings={pipeline.findings}
-              selectedFindingId={selectedFindingId}
-              onSelectFinding={handleSelectFinding}
-            />
-          </div>
-
-          {/* RIGHT COLUMN: Prioritized Questions + Provenance-Locked Editable Brief */}
-          <div className="xl:col-span-7 space-y-5">
-            <QuestionsPanel
-              questions={questions}
-              fields={fields}
-              onApplyReply={handleApplyReply}
-              onJumpToQuestionSpan={handleJumpToQuestionSpan}
-              onCopyQuestions={() =>
-                triggerCopyFeedback('questions', formatClientQuestions(questions))
-              }
-              copiedKey={copiedKey}
-            />
-
-            <EditableBriefPanel
-              rawInput={rawInput}
-              fields={fields}
-              checklist={checklist}
-              questions={questions}
-              lockedNotice={lockedNotice}
-              onDismissLockedNotice={() => setLockedNotice(null)}
-              onEditField={handleEditField}
-              onUnlockField={handleUnlockField}
-              onToggleChecklistItem={handleToggleChecklistItem}
-              onJumpToFieldSpan={handleJumpToFieldSpan}
-              onCopy={(kind, text) => triggerCopyFeedback(kind, text)}
-              copiedKey={copiedKey}
-            />
-          </div>
-        </div>
-
-        {/* Deterministic 5-Stage Pipeline Trace */}
-        <RuleTraceSection pipeline={pipeline} fields={fields} />
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white mt-8">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <span>
-            BriefReady — Epistemic Project Brief Review (CodeCrafters India 2026 Round 2 · Samiksha Singh / Team Quantum Chaos)
-          </span>
-          <div className="flex flex-wrap items-center gap-3">
-            <span>
-              100% browser-local deterministic engine · Zero APIs · Safe text-node rendering
-            </span>
-            <span className="text-slate-300" aria-hidden="true">
-              ·
-            </span>
-            <a
-              href="/BriefReady_Round2_Submission.pdf"
-              download="BriefReady_Round2_Submission.pdf"
-              className="font-medium text-blue-700 hover:text-blue-900 underline underline-offset-2 whitespace-nowrap shrink-0"
-            >
-              Download Round 2 Submission PDF
-            </a>
-          </div>
-        </div>
-      </footer>
+            </footer>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

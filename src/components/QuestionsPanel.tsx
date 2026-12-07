@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Crosshair, Lock, Send, ShieldCheck } from 'lucide-react';
+import { ArrowUpLeft, Check, CheckCircle2, Lock, Send, ShieldCheck } from 'lucide-react';
 import type { BriefField, BriefFieldKey, RankedQuestion } from '../engine/types';
 
 interface QuestionsPanelProps {
@@ -27,15 +27,15 @@ export function QuestionsPanel({
   const getTierColor = (tier: RankedQuestion['priorityTier']): string => {
     switch (tier) {
       case 'P1':
-        return 'text-red-700 font-semibold';
+        return 'text-[#E08585] font-semibold';
       case 'P2':
-        return 'text-amber-700 font-semibold';
+        return 'text-[#DFB575] font-semibold';
       case 'P3':
-        return 'text-blue-700 font-semibold';
+        return 'text-[#D4CFC4] font-semibold';
       case 'P4':
-        return 'text-slate-700 font-semibold';
+        return 'text-[#A6A39C] font-semibold';
       case 'P5':
-        return 'text-slate-500 font-semibold';
+        return 'text-[#7D7A74] font-semibold';
     }
   };
 
@@ -51,46 +51,55 @@ export function QuestionsPanel({
     <section
       id="questions"
       aria-label="Prioritized Clarifying Questions"
-      className="bg-white border border-slate-200 rounded-lg"
+      className="space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            Prioritized Clarifying Questions (P1–P5)
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+      {/* Editorial Section Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-3.5 border-b border-[#26262C]">
+        <div className="space-y-1">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-mono text-[11px] font-medium tracking-wider text-[#B9B4A9] tabular-nums">
+              04
+            </span>
+            <h2 className="font-editorial text-2xl font-normal tracking-tight text-[#EAE7E0]">
+              Clarifying Questions (P1–P5)
+            </h2>
+          </div>
+          <p className="text-xs text-[#8F8C85] tabular-nums">
             {questions.length === 0
               ? 'Zero filler questions — all core pillars verified'
-              : `${openCount} open · ${resolvedCount} resolved · Ranked by (Blocker × 10) + BlastRadius − Redundancy`}
+              : `${openCount} open · ${resolvedCount} resolved · Score = (Blocker × 10) + BlastRadius − Redundancy`}
           </p>
         </div>
 
         <button
           type="button"
           onClick={onCopyQuestions}
-          className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:border-slate-400 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#EAE7E0] bg-[#16161A] border border-[#34343D] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
+          {copiedKey === 'questions' && (
+            <Check className="w-3.5 h-3.5 text-[#84C49B]" aria-hidden="true" />
+          )}
           {copiedKey === 'questions' ? 'Copied Questions' : 'Copy Client Questions'}
         </button>
       </div>
 
       {questions.length === 0 ? (
-        <div className="px-5 py-7 flex items-start gap-3 bg-emerald-50/40">
+        <div className="px-5 py-6 flex items-start gap-3.5 bg-[#121E17] border border-[#243D2E] rounded-md">
           <ShieldCheck
-            className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"
+            className="w-5 h-5 text-[#84C49B] shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-semibold text-emerald-950">
+            <p className="text-sm font-semibold text-[#C6E9D2]">
               All 6 core pillars verified from verbatim quotes
             </p>
-            <p className="text-xs text-emerald-800 mt-1 leading-relaxed">
+            <p className="text-xs text-[#9ABEA7] mt-1 leading-relaxed">
               No unresolved gaps, ambiguities, or timeline contradictions detected. BriefReady emits zero filler questions when scope is complete.
             </p>
           </div>
         </div>
       ) : (
-        <ol className="divide-y divide-slate-200">
+        <ol className="divide-y divide-[#202026] border-b border-[#26262C]">
           {questions.map((q) => {
             const targetField = fields[q.targetFieldKey];
             const isTargetLocked =
@@ -100,44 +109,46 @@ export function QuestionsPanel({
             return (
               <li
                 key={q.id}
-                className={`px-4 py-3.5 transition-colors ${
-                  q.resolved ? 'bg-slate-50/70' : 'bg-white'
+                className={`py-4 px-3.5 -mx-3.5 transition-colors rounded-md ${
+                  q.resolved ? 'bg-[#121215]/70' : 'hover:bg-[#18181D]'
                 }`}
               >
-                {/* Unboxed metadata header row */}
+                {/* Metadata row */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2 tabular-nums">
-                    <span className="font-mono font-semibold text-slate-900">
+                    <span className="font-mono font-semibold text-[#EAE7E0]">
                       #{q.rank}
                     </span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span className="text-[#3A3A44]" aria-hidden="true">
                       ·
                     </span>
                     <span className={getTierColor(q.priorityTier)}>
                       {q.priorityTier}
                     </span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span className="text-[#3A3A44]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-mono text-slate-700">
+                    <span className="font-mono text-[#D4CFC4] font-medium">
                       Score {q.score}
                     </span>
-                    <span className="text-slate-400 font-mono text-[11px]">
+                    <span className="text-[#7D7A74] font-mono text-[11px]">
                       ({q.blockerWeight}×10 + {q.blastRadiusBonus} − {q.redundancyPenalty})
                     </span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span className="text-[#3A3A44]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-slate-600">{q.pillarLabel}</span>
+                    <span className="text-[#A6A39C] font-medium">
+                      {q.pillarLabel}
+                    </span>
                   </div>
 
                   {(q.sourceSpan || q.conflictSpans?.length) && (
                     <button
                       type="button"
                       onClick={() => onJumpToQuestionSpan(q)}
-                      className="inline-flex items-center gap-1 text-xs font-mono text-blue-700 hover:text-blue-900 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11.5px] font-mono text-[#D4CFC4] bg-[#121215] border border-[#34343D] rounded hover:border-[#B9B4A9] transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer"
                     >
-                      <Crosshair className="w-3 h-3" aria-hidden="true" />
+                      <ArrowUpLeft className="w-3 h-3" aria-hidden="true" />
                       <span>
                         {q.conflictSpans?.length
                           ? 'Inspect conflict spans'
@@ -147,40 +158,48 @@ export function QuestionsPanel({
                   )}
                 </div>
 
-                {/* Question text */}
+                {/* Question prose */}
                 <p
-                  className={`text-sm mt-1.5 leading-snug ${
+                  className={`text-[14.5px] mt-2 leading-snug ${
                     q.resolved
-                      ? 'text-slate-500 line-through decoration-slate-300'
-                      : 'text-slate-900 font-medium'
+                      ? 'text-[#75726C] line-through decoration-[#45454D]'
+                      : 'text-[#EAE7E0] font-medium'
                   }`}
                 >
                   {q.questionText}
                 </p>
 
-                <p className="text-xs text-slate-500 mt-1">{q.rationale}</p>
+                <p className="text-xs text-[#8F8C85] mt-1 leading-relaxed">
+                  {q.rationale}
+                </p>
 
                 {/* Applied reply confirmation or inline reply form */}
                 {q.resolved && q.appliedReply ? (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-emerald-50/70 border border-emerald-200 rounded px-3 py-2">
-                    <div className="flex items-center gap-1.5 text-emerald-900">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#121E17] border border-[#243D2E] rounded px-3.5 py-2">
+                    <div className="flex items-center gap-2 text-[#C6E9D2]">
                       <CheckCircle2
-                        className="w-3.5 h-3.5 text-emerald-700 shrink-0"
+                        className="w-3.5 h-3.5 text-[#84C49B] shrink-0"
                         aria-hidden="true"
                       />
                       <span>
-                        Applied to <span className="font-semibold">{targetField.label}</span>:{' '}
-                        <span className="font-mono">"{q.appliedReply}"</span>
+                        Applied to{' '}
+                        <span className="font-semibold text-[#EAE7E0]">
+                          {targetField.label}
+                        </span>
+                        :{' '}
+                        <span className="font-mono text-[#EAE7E0]">
+                          "{q.appliedReply}"
+                        </span>
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] font-medium text-emerald-800">
+                    <span className="font-mono text-[10.5px] tracking-wide font-medium text-[#84C49B]">
                       CLIENT_REPLY
                     </span>
                   </div>
                 ) : (
                   <form
                     onSubmit={(e) => handleSubmit(e, q)}
-                    className="mt-2.5 space-y-1.5"
+                    className="mt-3 space-y-2"
                   >
                     <div className="flex flex-col sm:flex-row gap-2">
                       <input
@@ -189,25 +208,28 @@ export function QuestionsPanel({
                         onChange={(e) =>
                           setDrafts((prev) => ({ ...prev, [q.id]: e.target.value }))
                         }
-                        placeholder={`Paste client reply to update ${targetField.label}...`}
+                        placeholder={`Record client reply to resolve ${targetField.label}...`}
                         aria-label={`Client reply for ${targetField.label}`}
-                        className="flex-1 min-w-0 text-xs px-3 py-2 bg-slate-50 border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                        className="flex-1 min-w-0 text-xs px-3 py-2 bg-[#0C0C0F] border border-[#2D2D35] rounded text-[#EAE7E0] placeholder:text-[#66645F] focus:border-[#B9B4A9] focus:outline-none transition-colors"
                       />
                       <button
                         type="submit"
                         disabled={!draft.trim()}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-700 rounded-md hover:bg-blue-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B0B0D] bg-[#B9B4A9] rounded hover:bg-[#CCC7BC] disabled:bg-[#232329] disabled:text-[#63615C] disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Send className="w-3 h-3" aria-hidden="true" />
                         Apply Reply
                       </button>
                     </div>
 
                     {isTargetLocked && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
-                        <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <div className="flex items-start gap-2 text-[11.5px] text-[#E6C792] bg-[#1F1A12] border border-[#3E321F] rounded px-3 py-2">
+                        <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#DFB575]" aria-hidden="true" />
                         <span>
-                          <strong>{targetField.label}</strong> is locked with{' '}
+                          <strong className="font-semibold text-[#F2D5A5]">
+                            {targetField.label}
+                          </strong>{' '}
+                          is locked with{' '}
                           <span className="font-mono">USER_EDITED</span> provenance. Applying a reply will not overwrite your manual edit unless you unlock the field first.
                         </span>
                       </div>

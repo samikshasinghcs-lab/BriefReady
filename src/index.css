@@ -1,24 +1,72 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, ui-serif, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #0A0A0B;
+  --color-obsidian-elevated: #121215;
+  --color-obsidian-card: #16161A;
+  --color-obsidian-inset: #0E0E11;
+  --color-obsidian-border: #26262C;
+  --color-obsidian-border-strong: #383842;
+
+  --color-ivory: #EAE7E0;
+  --color-ivory-muted: #A6A39C;
+  --color-ivory-dim: #75726C;
+  --color-stone: #B9B4A9;
+  --color-stone-hover: #CCC7BC;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: #0A0A0B;
+    color: #EAE7E0;
+    color-scheme: dark;
   }
 
-  h1, h2, h3, .font-display {
+  h1, .font-editorial {
     font-family: var(--font-display);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #B9B4A9;
+    outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Silky obsidian contour sheen matching the reference hero atmosphere */
+.bg-obsidian-silk {
+  background-color: #0A0A0B;
+  background-image:
+    radial-gradient(ellipse 68% 54% at 72% 18%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 45%, transparent 72%),
+    radial-gradient(ellipse 55% 40% at 22% 78%, rgba(185, 180, 169, 0.045) 0%, transparent 70%),
+    linear-gradient(125deg, #0A0A0B 0%, #111114 48%, #09090A 100%);
+}
+
+/* Sculpted dark obsidian console shadow */
+.console-shadow {
+  box-shadow:
+    0 24px 64px -20px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* Subtle sculpted basalt ledge texture under hero console */
+.basalt-ledge {
+  background:
+    linear-gradient(180deg, rgba(44, 44, 50, 0.55) 0%, rgba(18, 18, 21, 0.92) 38%, #0A0A0B 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
