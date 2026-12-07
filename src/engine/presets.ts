@@ -1,0 +1,65 @@
+import type { BenchmarkPreset } from './types';
+
+export const BENCHMARK_PRESETS: BenchmarkPreset[] = [
+  {
+    id: 'c1',
+    code: 'C1',
+    shortLabel: 'Sparse Prompt',
+    description: 'Vague request with subjective and urgent modifiers, no pages, features, content, date, or done criteria.',
+    rawMessage: 'Build a modern website quickly',
+    expectedHighlight: 'Confirms "website" only; flags "modern" and "quickly" as unclear; marks 5 missing pillars.',
+    sampleReplyHint: {
+      targetFieldKey: 'pagesOrScope',
+      replyText: '6 pages: Home, Services, Case Studies, About, Pricing, Contact',
+      label: 'Try C8 reply on Pages',
+    },
+  },
+  {
+    id: 'c2',
+    code: 'C2',
+    shortLabel: 'Chat Noise + Exclusion',
+    description: 'WhatsApp/Slack timestamp prefix plus explicit exclusion ("no blog needed") and vague timeline.',
+    rawMessage: '[10:14] Client: Hi! Need a simple 4-page portfolio site, no blog needed, launch asap',
+    expectedHighlight: 'Strips "[10:14] Client: " while preserving raw offsets; logs "no blog needed" as excluded, not scope.',
+  },
+  {
+    id: 'c3',
+    code: 'C3',
+    shortLabel: 'Polysemous Term',
+    description: 'Contains hedged subjective qualifier ("preferably modern") and polysemous "fast" (load vs. build speed).',
+    rawMessage: 'Build a website with five pages, preferably modern, and make it fast',
+    expectedHighlight: 'Surfaces both candidate meanings of "fast" without silent disambiguation.',
+  },
+  {
+    id: 'c4',
+    code: 'C4',
+    shortLabel: 'Partial Asset Clue',
+    description: 'Client supplies logo, but copywriting ownership, exact date, booking mechanics, and done criteria are unstated.',
+    rawMessage: "Looking for an appointment booking app for our clinic by next month, we'll share logo",
+    expectedHighlight: 'Confirms clinic booking app + client logo; flags missing copy owner and exact date.',
+  },
+  {
+    id: 'c5',
+    code: 'C5',
+    shortLabel: 'Timeline Conflict',
+    description: 'Direct causal contradiction between Friday launch and final copy arriving Monday.',
+    rawMessage: "Need landing page live Friday, though team won't send final text until Monday",
+    expectedHighlight: 'Ranks schedule-vs-copy contradiction as P1 (58 pts) and highlights both conflicting spans.',
+  },
+  {
+    id: 'c6',
+    code: 'C6',
+    shortLabel: 'Complete Mini-Spec',
+    description: 'All 6 core pillars explicitly quoted with verifiable dates, assets, scope, and acceptance criteria.',
+    rawMessage: '1-page waitlist site in React, hero + email form, client supplies copy & logo, due Oct 15, done = deployed on Vercel + mobile tested',
+    expectedHighlight: 'Confirms 6/6 core pillars with 0 unclear, 0 missing, and 0 filler questions.',
+  },
+  {
+    id: 'c7',
+    code: 'C7',
+    shortLabel: 'Conditional Hedge',
+    description: 'Optional add-on hedged with "maybe ... later if budget allows" that must not enter Phase-1 scope.',
+    rawMessage: 'Need an e-commerce store, maybe add Stripe later if budget allows',
+    expectedHighlight: 'Guards "maybe add Stripe later" as hedged/unclear rather than a confirmed Phase-1 deliverable.',
+  },
+];

@@ -1,0 +1,6 @@
+{
+  "name": "BriefReady: Epistemic Project Brief Review",
+  "description": "100% client-side deterministic project brief auditor with verbatim offset verification, dual-gate polarity guards, closed-form question ranking, and provenance-locked client reply reconciliation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
