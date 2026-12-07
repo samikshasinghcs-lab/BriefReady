@@ -18,7 +18,7 @@ export const BENCHMARK_PRESETS: BenchmarkPreset[] = [
     id: 'c2',
     code: 'C2',
     shortLabel: 'Chat Noise + Exclusion',
-    description: 'WhatsApp/Slack timestamp prefix plus explicit exclusion ("no blog needed") and vague timeline.',
+    description: 'Chat timestamp and speaker prefix plus explicit exclusion ("no blog needed") and vague timeline.',
     rawMessage: '[10:14] Client: Hi! Need a simple 4-page portfolio site, no blog needed, launch asap',
     expectedHighlight: 'Strips "[10:14] Client: " while preserving raw offsets; logs "no blog needed" as excluded, not scope.',
   },

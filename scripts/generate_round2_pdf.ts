@@ -382,7 +382,7 @@ function generatePdf() {
     .fontSize(8.1)
     .fillColor(COLORS.slate)
     .text(
-      'Freelancers, solo developers, and small product studios rarely begin engagements with structured specifications. Work starts from informal WhatsApp, Slack, Discord, or email messages such as "Build a modern website quickly" or "Need landing page live Friday, though team won\'t send final text until Monday." The core failure is not merely missing fields—it is silent commitment. Guessing blanks manually, or running unconstrained LLM brief generators that invent plausible sitemaps, timelines, and integrations, converts unverified assumptions into implicit client promises that cause unpaid revisions and delivery disputes.',
+      'Freelancers, solo developers, and small product studios rarely begin engagements with structured specifications. Work starts from informal chat threads, direct messages, or email such as "Build a modern website quickly" or "Need landing page live Friday, though team won\'t send final text until Monday." The core failure is not merely missing fields—it is silent commitment. Guessing blanks manually, or running unconstrained LLM brief generators that invent plausible sitemaps, timelines, and integrations, converts unverified assumptions into implicit client promises that cause unpaid revisions and delivery disputes.',
       MARGIN_X,
       y,
       { width: CONTENT_W, lineGap: 1.4 }
@@ -830,7 +830,7 @@ function generatePdf() {
     {
       num: 'Improvement 3',
       title: 'Held-Out Blind-Corpus Automated Test Harness & Readiness Gate',
-      what: 'Build an automated deterministic test suite (CLI + in-app QA report tab) over an unseen held-out corpus of 15–20 anonymized informal inquiries spanning web, mobile, e-commerce, and messy WhatsApp/email exports.',
+      what: 'Build an automated deterministic test suite (CLI + in-app QA report tab) over an unseen held-out corpus of 15–20 anonymized informal inquiries spanning web, mobile, e-commerce, and messy chat/email exports.',
       how: 'Enforces pass/fail assertions on 4 invariants: (1) 100% Gate-1 raw substring match, (2) 0% false confirmation on negated/hedged clauses, (3) deterministic contradiction detection, and (4) reproducible P1–P5 rank ordering.',
       judge: 'Judge check: Run one test command or inspect the in-app QA report to verify generalization beyond C1–C8.',
     },

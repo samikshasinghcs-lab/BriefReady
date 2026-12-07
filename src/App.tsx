@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Play, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Copy, GitCompareArrows, Play, RotateCcw, Trash2 } from 'lucide-react';
 import { BENCHMARK_PRESETS } from './engine/presets';
 import {
   buildDeliverablesChecklist,
@@ -25,6 +25,7 @@ import { AuditFindingsPanel } from './components/AuditFindingsPanel';
 import { QuestionsPanel } from './components/QuestionsPanel';
 import { EditableBriefPanel } from './components/EditableBriefPanel';
 import { RuleTraceSection } from './components/RuleTraceSection';
+import { BaselineComparisonPanel } from './components/BaselineComparisonPanel';
 
 const INITIAL_PRESET = BENCHMARK_PRESETS[1]; // C2: Chat Noise + Exclusion
 
@@ -89,6 +90,7 @@ export default function App() {
     }
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showBaselineComparison, setShowBaselineComparison] = useState<boolean>(false);
   const sourceViewerRef = useRef<HTMLDivElement | null>(null);
 
   const triggerCopyFeedback = useCallback((key: string, text: string) => {
@@ -485,29 +487,59 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {BENCHMARK_PRESETS.map((preset) => {
-                const isActive = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => handleSelectPreset(preset.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      isActive
-                        ? 'bg-blue-700 text-white border-blue-700'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-white'
-                    }`}
-                  >
-                    <span className="font-mono font-semibold mr-1.5">
-                      {preset.code}
-                    </span>
-                    <span>{preset.shortLabel}</span>
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {BENCHMARK_PRESETS.map((preset) => {
+                  const isActive = activePresetId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleSelectPreset(preset.id)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        isActive
+                          ? 'bg-blue-700 text-white border-blue-700'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-white'
+                      }`}
+                    >
+                      <span className="font-mono font-semibold mr-1.5">
+                        {preset.code}
+                      </span>
+                      <span>{preset.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={showBaselineComparison}
+                onClick={() => setShowBaselineComparison((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  showBaselineComparison
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-slate-500 hover:bg-slate-50'
+                }`}
+              >
+                <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {showBaselineComparison
+                    ? 'Hide Baseline Comparison'
+                    : 'Compare Silent-Guess Baseline'}
+                </span>
+              </button>
             </div>
           </div>
+
+          {showBaselineComparison && (
+            <BaselineComparisonPanel
+              activePresetId={activePresetId}
+              fields={fields}
+              pipeline={pipeline}
+              onSelectPreset={handleSelectPreset}
+              onClose={() => setShowBaselineComparison(false)}
+            />
+          )}
         </section>
 
         {/* Primary 2-Column Workbench */}
@@ -525,7 +557,7 @@ export default function App() {
                     Raw Client Message
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Paste directly from WhatsApp, Slack, Discord, or email. Processed 100% locally in your browser.
+                    Paste informal client messages from chat, direct messages, or email. Processed 100% locally in your browser.
                   </p>
                 </div>
               </div>
