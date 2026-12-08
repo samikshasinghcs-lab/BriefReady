@@ -507,15 +507,15 @@ function generatePdf() {
 
   doc
     .font('Regular')
-    .fontSize(8.4)
+    .fontSize(8.2)
     .fillColor(COLORS.slate)
     .text(
-      'BriefReady executes as a 100% browser-local React 19 + TypeScript application (Vite 8 + Tailwind CSS v4) with zero backend servers, zero external API calls, and zero login walls. Every audit runs synchronously through five pure deterministic functions in src/engine/pipeline.ts plus an unclaimed-clause pass and Markdown exporters (src/engine/exporters.ts).',
+      'BriefReady executes as a 100% browser-local React 19 + TypeScript application (Vite 8 + Tailwind CSS v4 + Motion) with zero backend servers, zero external API calls, and zero login walls. Every audit runs synchronously through five pure deterministic functions in src/engine/pipeline.ts, backed by static C1–C7 baseline reference fixtures (baselineFixtures.ts) and Markdown exporters (exporters.ts).',
       MARGIN_X,
       y,
-      { width: CONTENT_W, lineGap: 1.8 }
+      { width: CONTENT_W, lineGap: 1.6 }
     );
-  y = doc.y + 8;
+  y = doc.y + 7;
 
   // 5-Stage Pipeline Vector Diagram
   const stages = [
@@ -624,9 +624,9 @@ function generatePdf() {
     'Editing any field inline (or promoting an unmapped clause) sets provenance = "USER_EDITED" and locked = true. Re-running the audit or submitting a client reply against a locked field never overwrites it; reconcileStateWithProvenance() returns lockedOverwriteAttempt and surfaces a warning banner until the builder explicitly clicks Unlock or edits manually.',
   ]);
 
-  drawArchBlock('E', 'Privacy & XSS Safety Architecture', [
-    'Zero network requests during analysis: confidential client threads remain strictly inside browser memory. Export tools copy Markdown Brief, Deliverables Checklist, Client Questions, or Full Package via navigator.clipboard.writeText with a read-only DOM textarea fallback.',
-    'Strict text-node rendering: SourceSpanViewer.tsx partitions rawInput into plain React string children and <mark> elements—never innerHTML or dangerouslySetInnerHTML—neutralizing HTML/script payloads pasted from raw client emails.',
+  drawArchBlock('E', 'Modular Workspace Architecture, Privacy & XSS Safety', [
+    'Interactive Hero & 5-Section Workspace IA: An interactive laptop hero portal (LandingHero.tsx) transitions smoothly into a responsive collapsible-sidebar workspace (WorkspaceSidebar.tsx) grouping features into Overview (KPIs, benchmarks, live in-session activity), Core Workflow (Paste → Audit → Edit → Copy), Verification (Dual-Gate findings & 5-stage pipeline trace), Intelligence (static C1–C7 Silent-Guess Baseline Comparison & risk guardrails), and Prioritisation (P1–P5 ranked questions & inline replies).',
+    'Zero-API Privacy & Strict XSS Safety: Zero network requests occur during analysis. Exports copy Markdown Brief, Checklist, Client Questions, or Full Package via clipboard API with a read-only DOM fallback. SourceSpanViewer.tsx renders rawInput strictly as React text nodes and <mark> spans—never innerHTML or dangerouslySetInnerHTML.',
   ]);
 
   // ==========================================================================
@@ -646,7 +646,7 @@ function generatePdf() {
   y = drawCallout(doc, y, {
     title: 'Honest Evidence Boundary: Constructed Benchmark Simulation vs. Practitioner Field Testing',
     body:
-      'All benchmark cases below (C1–C7 one-click presets built into the Round 2 app plus the C8 interactive reply & lock scenario on C1) are constructed regression prompts authored to test specific failure modes—not independent field research or real client telemetry. No real-world practitioner accuracy percentages, time-saved metrics, or user survey figures are claimed in Round 2. Every Round 2 behavior listed below has been directly executed and verified against src/engine/pipeline.ts.',
+      'All benchmark cases below (C1–C7 presets built into the Round 2 app plus the C8 interactive reply & lock test on C1) are constructed regression prompts authored to test specific failure modes—not independent field research or real client telemetry. The in-app Silent-Guess Baseline Comparison (src/engine/baselineFixtures.ts, under Intelligence) uses curated static fixtures for C1–C7 with zero live LLM API calls. No practitioner accuracy percentages, time-saved metrics, or user survey figures are claimed in Round 2.',
     bg: COLORS.crimsonSoft,
     border: COLORS.crimsonBorder,
     titleColor: COLORS.crimson,
@@ -736,15 +736,15 @@ function generatePdf() {
 
   doc
     .font('Regular')
-    .fontSize(8.3)
+    .fontSize(7.9)
     .fillColor(COLORS.slate)
     .text(
       'Deterministic rule engines avoid hallucination by design, but they introduce specific structural vulnerabilities. Below are the four primary weaknesses examined against our Round 2 build alongside explicit disclosure of capabilities not yet implemented.',
       MARGIN_X,
       y,
-      { width: CONTENT_W, lineGap: 1.7 }
+      { width: CONTENT_W, lineGap: 1.3 }
     );
-  y = doc.y + 6;
+  y = doc.y + 4;
 
   y = drawTable(
     doc,
@@ -758,7 +758,7 @@ function generatePdf() {
       [
         '1. Brittle Regex Coverage on Creative Wording',
         'Non-standard phrasing like "an online home base where patients pick open slots" can evade closed slot patterns and fall through to MISSING.',
-        'Mitigated in Round 2: computeUnclaimedSegments() surfaces unmapped clauses in SourceSpanViewer.tsx with one-click manual promotion to USER_EDITED (never silently auto-confirming). Residual limit: still requires manual builder review for creative idioms.',
+        'Mitigated in Round 2: computeUnclaimedSegments() surfaces unmapped clauses in SourceSpanViewer.tsx with one-click manual promotion to USER_EDITED (never auto-confirming). Residual limit: creative idioms still need manual review.',
       ],
       [
         '2. Character Offset Drift After Noise Stripping',
@@ -766,9 +766,9 @@ function generatePdf() {
         'Solved in Round 2: normalizeNoise() maintains cleanedToRaw[] and Gate 1 enforces raw.slice(start, end) === quote plus a non-bridging check across strippedSpans.',
       ],
       [
-        '3. Solo Scope Creep Across UI Surfaces',
-        'Building comparison drawers, multi-thread logs, and export studios simultaneously risks half-finished core verification logic.',
-        'Controlled in Round 2: Locked core Paste → Audit → Span Inspect → Reply Reconcile → Copy Export workflow first; deferred multi-thread diffs and comparison drawers to Round 3.',
+        '3. Managing UI Complexity Without Cluttering the Core Loop',
+        'Exposing Dual-Gate diagnostics, 5-stage traces, baseline comparisons, and risk lists on one vertical screen risks overwhelming builders.',
+        'Mitigated in Round 2: 5-section collapsible-sidebar workspace (Overview, Core Workflow, Verification, Intelligence, Prioritisation) keeps Paste → Audit → Edit → Copy focused while diagnostics stay one click away. Multi-thread diffs remain Round 3.',
       ],
       [
         '4. Overfitting to Self-Authored Benchmarks (C1–C8)',
@@ -776,16 +776,16 @@ function generatePdf() {
         'Acknowledged honestly: C1–C8 act as a deterministic regression suite, not proof of generalization. A held-out blind-corpus test harness and practitioner walkthroughs are scoped for Round 3.',
       ],
     ],
-    { fontSize: 7.05, padY: 2.8 }
+    { fontSize: 6.9, padY: 2.3 }
   );
 
   y = drawCallout(doc, y, {
     title: 'Explicit Disclosure — What Does NOT Work Yet in Round 2',
     body:
       '1. No Multi-Message Follow-Up Thread Diffing: Audits one raw client message plus inline per-question replies; pasting a second follow-up email does not yet compute a scope-creep diff against a locked baseline brief.\n' +
-      '2. No Relative Calendar-Date Arithmetic: Relative phrases ("next month", "in two weeks") are not converted into ISO dates relative to today; conflict checks compare explicit calendar dates or paired weekday dependencies (e.g., Friday launch vs. Monday copy).\n' +
-      '3. No Cross-Session Persistence: All state resides strictly in browser memory; refreshing the page resets edits unless copied via Markdown Export.\n' +
-      '4. No Live Side-by-Side LLM Comparison or External Field Testing Yet: Unconstrained LLM failure modes are documented from benchmark analysis rather than rendered in-app; real-world practitioner walkthroughs (6–8 freelancers) are planned for Round 3.',
+      '2. No Relative Calendar-Date Arithmetic: Relative phrases ("next month", "in two weeks") are not converted into ISO dates relative to a reference date; conflict checks compare explicit dates or paired weekday dependencies (e.g., Friday launch vs. Monday copy).\n' +
+      '3. No Cross-Session Persistence: All state (including the Overview Recent Activity log) resides strictly in browser memory; refreshing the page resets edits unless copied via Markdown Export.\n' +
+      '4. Static Baseline Fixtures Only & No Field Study Yet: The in-app Silent-Guess Baseline Comparison (Intelligence section) uses curated static C1–C7 fixtures (zero live LLM APIs) rather than running live models on arbitrary custom prompts; practitioner walkthroughs (6–8 freelancers) are planned for Round 3.',
     bg: COLORS.amberSoft,
     border: COLORS.amberBorder,
     titleColor: '#92400E',
@@ -802,15 +802,15 @@ function generatePdf() {
 
   doc
     .font('Regular')
-    .fontSize(7.9)
+    .fontSize(7.65)
     .fillColor(COLORS.slate)
     .text(
-      'Because Unclaimed-Clause highlighting and manual review promotion are already implemented and shipped in Round 2, Round 3 focuses on three genuinely new, non-cosmetic architectural capabilities that judges can verify directly:',
+      'Because Unclaimed-Clause promotion, the 5-section modular workspace, and the static C1–C7 Silent-Guess Baseline Comparison are already implemented in Round 2, Round 3 focuses on three genuinely unbuilt, non-cosmetic architectural capabilities that judges can verify directly:',
       MARGIN_X,
       y,
-      { width: CONTENT_W, lineGap: 1.3 }
+      { width: CONTENT_W, lineGap: 1.15 }
     );
-  y = doc.y + 5;
+  y = doc.y + 4;
 
   const r3Items = [
     {
@@ -822,10 +822,10 @@ function generatePdf() {
     },
     {
       num: 'Improvement 2',
-      title: 'Silent-Guess LLM Comparison & Audit Diff View',
-      what: 'Add a toggleable side-by-side Audit Diff drawer contrasting captured unconstrained LLM brief fixtures (stored statically for C1–C7, preserving 100% zero-API execution) against BriefReady\'s quote-verified brief.',
-      how: 'Flags every ungrounded LLM claim with "No Client Source Span (Fabricated Assumption)" next to BriefReady\'s exact [start, end) raw anchors and "To be confirmed" boundaries.',
-      judge: 'Judge check: Toggle comparison on C1, C4, C5, and C6 to inspect fabricated sitemaps, ignored conflicts, and filler questions side-by-side.',
+      title: 'Deterministic Relative-Date Anchor & Cross-Field Contradiction Engine',
+      what: 'Add an optional, user-editable Reference Date anchor so relative expressions ("next month", "in two weeks", "this Friday") map transparently to bounded date windows, and expand contradiction checks to budget-vs-scope and overlapping milestone dependencies.',
+      how: 'Computes explicit day-delta deficits across launch targets and asset ETAs without auto-confirming ambiguous dates—keeping relative phrases UNCLEAR until client sign-off while escalating provable calendar inversions to P1 CONFLICT.',
+      judge: 'Judge check: Pin a fixed Reference Date, paste overlapping relative deadlines and delayed asset arrivals, and verify deterministic day-deficit math + P1 escalation.',
     },
     {
       num: 'Improvement 3',
@@ -837,17 +837,17 @@ function generatePdf() {
   ];
 
   r3Items.forEach((item) => {
-    const padX = 9;
-    const padY = 5;
+    const padX = 8.5;
+    const padY = 4;
     const innerW = CONTENT_W - padX * 2;
     const titleStr = `${item.num}: ${item.title}`;
     const bodyStr = `Scope: ${item.what}\nMechanism: ${item.how}\nVerification: ${item.judge}`;
 
-    doc.font('Bold').fontSize(8.1);
+    doc.font('Bold').fontSize(7.9);
     const th = doc.heightOfString(titleStr, { width: innerW });
-    doc.font('Regular').fontSize(7.35);
-    const bh = doc.heightOfString(bodyStr, { width: innerW, lineGap: 1.2 });
-    const h = padY * 2 + th + bh + 2;
+    doc.font('Regular').fontSize(7.1);
+    const bh = doc.heightOfString(bodyStr, { width: innerW, lineGap: 1.05 });
+    const h = padY * 2 + th + bh + 1.5;
 
     doc
       .save()
@@ -859,20 +859,20 @@ function generatePdf() {
 
     doc
       .font('Bold')
-      .fontSize(8.1)
+      .fontSize(7.9)
       .fillColor(COLORS.navy)
       .text(titleStr, MARGIN_X + padX + 2, y + padY, { width: innerW });
 
     doc
       .font('Regular')
-      .fontSize(7.35)
+      .fontSize(7.1)
       .fillColor(COLORS.slate)
-      .text(bodyStr, MARGIN_X + padX + 2, y + padY + th + 2, {
+      .text(bodyStr, MARGIN_X + padX + 2, y + padY + th + 1.5, {
         width: innerW,
-        lineGap: 1.2,
+        lineGap: 1.05,
       });
 
-    y += h + 5;
+    y += h + 4;
   });
 
   // ==========================================================================
@@ -930,19 +930,19 @@ function generatePdf() {
         'Cross-message timeline & exclusion-reversal conflict detection inside Follow-Up Thread Diff.',
       ],
       [
-        'Brief Editing, Locks & Exports',
-        '8 editable fields ("To be confirmed" / "None stated" defaults); QUOTE_VERIFIED, CLIENT_REPLY, USER_EDITED (locked), UNRESOLVED badges; live checklist; 4 one-click Markdown exports + preview.',
-        'No localStorage/IndexedDB draft persistence across page reloads; no multi-brief workspace list.',
-        'Optional browser-local saved briefs & baseline snapshots (still 100% client-side, zero cloud upload).',
+        'Workspace, Brief Editing & Exports',
+        'Interactive laptop hero portal + 5-section collapsible-sidebar workspace (Overview, Core Workflow, Verification, Intelligence, Prioritisation); live in-session activity; 8 editable fields with provenance locks; live checklist; 4 Markdown exports.',
+        'No localStorage/IndexedDB draft persistence across page reloads; no multi-brief saved archive.',
+        'Optional browser-local saved briefs & versioned baseline snapshots (still 100% client-side, zero cloud upload).',
       ],
       [
-        'Evaluation & Transparency',
-        'C1–C7 one-click presets + C8 reply/lock testing; collapsible 5-stage Rule Trace panel; strict text-node XSS protection.',
-        'No automated blind-corpus test runner, no live side-by-side LLM diff view, no practitioner field study yet.',
-        'Silent-Guess LLM Comparison Diff View, Held-Out Blind-Corpus Automated Harness, and 6–8 practitioner walkthroughs.',
+        'Evaluation, Baseline & Transparency',
+        'C1–C7 presets + C8 reply/lock flow; interactive Silent-Guess Baseline Comparison (static C1–C7 fixtures in Intelligence); 5-stage Pipeline Trace in Verification; strict text-node XSS protection.',
+        'Static baseline fixtures cover C1–C7 only (not arbitrary custom prompts); no automated blind-corpus runner or practitioner field study yet.',
+        'Relative-Date Anchor & Cross-Field Contradiction Engine, Held-Out Blind-Corpus Harness (15–20 unseen threads), and 6–8 practitioner walkthroughs.',
       ],
     ],
-    { fontSize: 7.3, padY: 4.2 }
+    { fontSize: 7.2, padY: 3.9 }
   );
 
   // SECTION 8: QUALITY & CONSISTENCY CHECK + RESPONSIBLE DESIGN
@@ -963,7 +963,7 @@ function generatePdf() {
     [
       [
         'Naming & Product Consistency',
-        'PASS — Project name "BriefReady" used consistently across app UI, metadata.json, index.html, and all sections of this submission (zero legacy naming drift).',
+        'PASS — Project name "BriefReady" used consistently across app UI, package.json, metadata.json, index.html, README.md, and all sections of this submission (zero legacy naming drift).',
       ],
       [
         'Pillar & Field Count Accuracy',
@@ -971,24 +971,24 @@ function generatePdf() {
       ],
       [
         'Zero-Hallucination & Code Grounding',
-        'PASS — Every listed feature, function name, scoring constant, and benchmark trace (C1–C8) was verified directly against the compiled TypeScript codebase (tsc --noEmit + Vite production build passing).',
+        'PASS — Every listed feature, workspace section, function name, static baseline fixture, scoring constant, and C1–C8 trace was verified against the compiled codebase (tsc --noEmit + Vite build passing).',
       ],
       [
         'Evidence & Claim Integrity',
-        'PASS — Constructed benchmark simulations (C1–C8) are explicitly separated from unperformed real-world practitioner studies; no fabricated accuracy or adoption metrics appear anywhere.',
+        'PASS — Constructed benchmark simulations (C1–C8) and static baseline fixtures are explicitly separated from unperformed real-world practitioner studies; no fabricated accuracy or adoption metrics appear anywhere.',
       ],
       [
         'Privacy, Security & Human Agency',
         'PASS — 100% client-side execution with zero external API round trips, zero auto-sending to clients, strict React text-node rendering (zero innerHTML), and locked USER_EDITED provenance protection.',
       ],
     ],
-    { fontSize: 7.6, padY: 4.5 }
+    { fontSize: 7.5, padY: 4.1 }
   );
 
   y = drawCallout(doc, y, {
     title: 'Participant & Engineering Disclosure',
     body:
-      'Submitted individually by Samiksha Singh (Team Quantum Chaos · singhsameeksha393@gmail.com) for CodeCrafters India 2026 Round 2 — The Build. BriefReady\'s core verification engine runs deterministically in pure TypeScript with zero runtime LLM or backend dependencies. All Round 2 architectural claims in this document correspond strictly to implemented, verifiable files in the submission workspace (src/engine/pipeline.ts, types.ts, presets.ts, exporters.ts, src/components/*, and src/App.tsx).',
+      'Submitted individually by Samiksha Singh (Team Quantum Chaos · singhsameeksha393@gmail.com) for CodeCrafters India 2026 Round 2 — The Build. BriefReady\'s core verification engine runs deterministically in pure TypeScript with zero runtime LLM or backend dependencies. All Round 2 architectural claims in this document correspond strictly to implemented, verifiable files in the submission workspace (src/engine/pipeline.ts, types.ts, presets.ts, baselineFixtures.ts, exporters.ts, src/components/*, and src/App.tsx).',
     bg: COLORS.tealSoft,
     border: COLORS.tealBorder,
     titleColor: COLORS.navy,
